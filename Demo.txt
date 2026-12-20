@@ -1,0 +1,28 @@
+Single-cycle MIPS | Logisim Evolution 5.0.0
+Open SingleCycle.circ, select main and reset simulation. Step one full clock at a time.
+Read SingleCycle.csv as signals before each rising edge. Cycle 1 starts at PC 0.
+The PC, register file and RAM commit writes on the rising edge. Register 0 is hardwired to zero.
+ROM and RAM use byte address bits 11..2 to index 1024 words. Use aligned addresses.
+The opcode drives Control Unit. ALU Control uses ALUOp and the R-type function.
+R-type add/sub/and/or/slt write rd. addi writes rt using a sign-extended immediate.
+lw and sw compute base + offset. MemtoReg selects RAM for lw. Only sw asserts MemWrite.
+beq subtracts operands. Branch AND Zero selects PC+4+(sign-extended offset << 2).
+Only interpret WBData when RegWrite is 1. B is store data when MemWrite is 1.
+
+Demo checkpoints (decimal values)
+Cycle 3: add computes 10+3=13. Cycle 4: sub produces 10.
+Cycles 5 and 6: store and reload 10 at address 0.
+Cycle 11: branch falls through. Cycle 13: branch goes from PC 48 to 60.
+Cycle 14: reload 10, confirming the skipped store did not overwrite memory.
+Cycles 15 and 16: -1 is 0xFFFFFFFF. Signed comparison -1 < 1 yields 1.
+Cycle 17 onward: intentional self-loop at PC 72 (0x48).
+
+Bonus | MIPS5.circ
+Same ROM, no delay slots. Pipeline registers advance on rising edges.
+Register file and RAM write on falling edges. A cleared Valid bit cancels side effects.
+Cycles.csv uses decimal values. MA/MB select EX/MEM and WA/WB select MEM/WB.
+ROM cycle 8 holds PC and IF/ID for a load-use hazard. Cycle 16 flushes two instructions.
+Branch.hex is optional. Load into the instruction ROM only and reset.
+It computes 5+1=6, then 6+6=12, stores and reloads 12 at address 4.
+Cycle 7 stalls for lw followed by beq. Cycle 9 takes the branch. Cycle 14 writes 12 to register 12.
+ROM.hex restores the default ROM. ROM.asm lists the default program.
